@@ -1,4 +1,9 @@
-# Perpetua
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
+    <img src="docs/media/logo-light.svg" alt="Perpetua" width="420">
+  </picture>
+</h1>
 
 Perpetua generates synthetic multi-view point-tracking data. It builds indoor
 rooms with [Infinigen](https://github.com/princeton-vl/infinigen), adds moving
