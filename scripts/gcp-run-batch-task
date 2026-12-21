@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+manifest_uri=""
+run_id=""
+seed=""
+overrides=()
+
+while (($#)); do
+    case "$1" in
+        --manifest-uri) manifest_uri="$2"; shift 2 ;;
+        --output-uri) shift 2 ;;
+        --run-id) run_id="$2"; shift 2 ;;
+        --seed) seed="$2"; shift 2 ;;
+        --set) overrides+=("$2"); shift 2 ;;
+        *) echo "unsupported argument: $1" >&2; exit 2 ;;
+    esac
+done
+
+test -n "$manifest_uri"
+test -n "$run_id"
+test -n "$seed"
+
+identity=/opt/perpetua-image/manifest.json
+pipeline=/opt/perpetua-source/perpetua
+infinigen="$pipeline/third_party/infinigen"
+data=/opt/perpetua-data
+run_root="$data/runs/indoor/$run_id"
+submitted="$pipeline/configs/runs/indoor/submitted-$run_id.toml"
+runtime_temp="/tmp/perpetua-runtime-$run_id"
+
+test -s "$identity"
+test -d "$pipeline/.git"
+test -e "$infinigen/.git"
+test ! -e "$submitted"
+mkdir -p "$run_root" "$runtime_temp"
+gcloud storage cp "$manifest_uri" "$submitted"
+
+runtime_image="$(python3 -c 'import json; print(json.load(open("/opt/perpetua-image/manifest.json"))["runtime_image"])')"
+runtime_digest="$(python3 -c 'import json; print(json.load(open("/opt/perpetua-image/manifest.json"))["runtime_config_digest"])')"
+model_set_id="$(python3 -c 'import json; print(json.load(open("/opt/perpetua-image/manifest.json"))["model_set_id"])')"
+
+container_overrides=(--set "pipeline.seed=$seed")
+for override in "${overrides[@]}"; do
+    if [[ "$override" != pipeline.seed=* ]]; then
+        container_overrides+=(--set "$override")
+    fi
+done
+
+set +e
+docker run --rm --gpus all --ipc=host \
+    --mount "type=bind,source=$pipeline,target=/workspace/perpetua" \
+    --mount "type=bind,source=$data,target=/data" \
+    --mount "type=bind,source=$runtime_temp,target=/run/perpetua" \
+    --env PERPETUA_IMAGE_DIGEST="$runtime_digest" \
+    --env PERPETUA_RUNTIME_ARTIFACT_FORMAT=docker \
+    --env PERPETUA_RUNTIME_ARTIFACT_DIGEST="$runtime_digest" \
+    --env PERPETUA_PIPELINE_SOURCE_ROOT=/workspace/perpetua \
+    --env PERPETUA_INFINIGEN_SOURCE_ROOT=/workspace/perpetua/third_party/infinigen \
+    --env PERPETUA_INFINIGEN_DEV_SOURCE=/workspace/perpetua/third_party/infinigen/src \
+    --env PERPETUA_INFINIGEN_NATIVE_ROOT=/opt/perpetua-native/infinigen \
+    --env PERPETUA_DATA_ROOT=/data \
+    --env HF_HOME=/data/cache/huggingface \
+    --env HF_HUB_CACHE=/data/cache/huggingface/hub \
+    --env HF_HUB_OFFLINE=1 \
+    --env TRANSFORMERS_OFFLINE=1 \
+    --env LOCAL_CACHE=True \
+    --env TEXT_ENCODER_MODE=local \
+    --env TEXT_ENCODER_DEVICE=cpu \
+    --env CHECKPOINT_DIR="/data/models/resolved/$model_set_id/checkpoints" \
+    --env TEXT_ENCODERS_DIR="/data/models/resolved/$model_set_id/text-encoders" \
+    --env WANDB_DIR=/data/cache/wandb \
+    --env MPLCONFIGDIR=/run/perpetua/matplotlib \
+    --env PYTHONPYCACHEPREFIX=/run/perpetua/pycache \
+    "$runtime_image" \
+    /workspace/perpetua/scripts/container-dev-entrypoint.sh \
+    perpetua run \
+    "/workspace/perpetua/configs/runs/indoor/submitted-$run_id.toml" \
+    --run-root "/data/runs/indoor/$run_id" \
+    --runtime-profile deployed \
+    --no-dashboard \
+    "${container_overrides[@]}"
+pipeline_status=$?
+set -e
+
+python3 - "$run_root/batch-result.json" "$pipeline_status" <<'PY'
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+path = Path(sys.argv[1])
+status = int(sys.argv[2])
+path.write_text(json.dumps({
+    "schema_version": 1,
+    "status": "complete" if status == 0 else "failed",
+    "pipeline_returncode": status,
+    "finished_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+}, sort_keys=True) + "\n", encoding="utf-8")
+PY
+
+rm -f "$submitted"
+rm -rf "$runtime_temp"
+exit "$pipeline_status"

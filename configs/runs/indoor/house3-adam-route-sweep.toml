@@ -1,0 +1,26 @@
+[pipeline]
+kind = "indoor"
+name = "house3-adam-route-sweep"
+frame_count = 720
+actor_count = 12
+view_count = 4
+seed = "random"
+lens_mm = 50.0
+image_width = 1920
+image_height = 1080
+render_samples = 256
+points_per_view = 5120
+actor_fraction = 0.30
+scene_stages = ["route"]
+post_stages = []
+
+[stages]
+environment = "../../defaults/indoor/environment/multi-room.toml"
+route = "../../defaults/indoor/route/adam-preview-sweep.toml"
+actor = "../../defaults/indoor/actor/default-3600.toml"
+camera = "../../defaults/indoor/camera/default.toml"
+
+[postprocess]
+
+[inputs]
+environment = "/data/work/YOUR_RUN/scenes/YOUR_SCENE"

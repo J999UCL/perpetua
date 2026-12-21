@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+output_uri=""
+run_id=""
+
+while (($#)); do
+    case "$1" in
+        --output-uri) output_uri="$2"; shift 2 ;;
+        --run-id) run_id="$2"; shift 2 ;;
+        *) echo "unsupported argument: $1" >&2; exit 2 ;;
+    esac
+done
+
+test -n "$output_uri"
+test -n "$run_id"
+run_root="/opt/perpetua-data/runs/indoor/$run_id"
+test -d "$run_root"
+gcloud storage rsync "$run_root" "$output_uri" --recursive

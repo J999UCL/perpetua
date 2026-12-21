@@ -1,0 +1,20 @@
+[render]
+renderer = "cycles"
+width = 640
+height = 360
+samples = 8
+min_samples = 1
+chunk_size = 120
+device_type = "OPTIX"
+denoiser = "OPENIMAGEDENOISE"
+displacement_mode = "BUMP"
+persistent_data = true
+static_preprocess = true
+static_culling = "tagged"
+culling_margin_m = 0.5
+view_indices = [0]
+output_passes = ["rgb"]
+encode_mpeg4 = true
+mpeg4_quality = 5
+output_fps = 30
+resume = true

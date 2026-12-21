@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perpetua"
+version = "0.1.0"
+description = "Validation-aware procedural scene, camera, render, and point-tracking pipelines"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Jeet Thakwani" }]
+requires-python = "==3.11.*"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "gin-config>=0.5.0",
+    "infinigen[terrain]==2.0.0a1+perpetua.1",
+    "matplotlib",
+    "networkx",
+    "numpy<2",
+    "OpenEXR",
+    "pillow>=11.3.0",
+    "rich>=15.0.0",
+    "scipy",
+    "shapely<=2.0.5",
+    "trimesh<3.23.0",
+]
+
+[project.optional-dependencies]
+runtime = [
+    "psutil>=7.0.0",
+    "wandb>=0.21.0",
+    "warp-lang==1.15.0",
+]
+modal = [
+    "modal==1.5.3",
+]
+dev = [
+    "import-linter==2.12",
+    "perpetua[runtime]",
+    "pytest",
+    "pytest-timeout",
+    "ruff==0.14.5",
+    "torch>=2.13.0",
+]
+
+[project.scripts]
+perpetua = "perpetua.cli:main"
+
+[tool.uv.sources]
+infinigen = { path = "third_party/infinigen" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+perpetua = [
+    "pipelines/shared/kimodo/assets/*.json",
+    "pipelines/shared/tracking/assets/*.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src", "third_party/infinigen/src"]
+junit_family = "xunit2"
+timeout = 480
+markers = [
+    "gpu: requires a working CUDA and Warp runtime",
+    "native: requires Blender or Infinigen native modules",
+    "slow: takes materially longer than ordinary tests",
+]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501", "E741", "F841"]
+
+[tool.importlinter]
+root_packages = ["perpetua"]
+
+[[tool.importlinter.contracts]]
+name = "Shared pipeline code is independent from domain pipelines"
+type = "forbidden"
+source_modules = ["perpetua.pipelines.shared"]
+forbidden_modules = ["perpetua.pipelines.indoor"]

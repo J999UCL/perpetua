@@ -1,0 +1,72 @@
+"""Compatibility facade for actor navigation primitives.
+
+The implementation is split by responsibility across grid/graph, path
+geometry, and reservation modules. Existing imports from this module remain
+supported.
+"""
+
+from .navigation_geometry import (  # noqa: F401
+    _candidate_layers_for_point,
+    _horizontal_polyline_length,
+    _minimum_world_path_headroom,
+    _world_segment_is_walkable,
+    path_length,
+    polyline_length,
+    project_point_to_surface,
+    revalidate_path,
+    safe_smooth_path,
+    segment_is_walkable,
+    simplify_path,
+    smooth_path,
+    validate_node_path,
+    validate_world_path,
+)
+from .navigation_grid import (  # noqa: F401
+    GridNode,
+    NavigationConfig,
+    NavigationGrid,
+    NavigationSamples,
+    _astar_with_turn_cost,
+    _build_navigation_graph_uncached,
+    _coerce_node,
+    _component_labels,
+    _diagonal_sides_are_clear,
+    _height_transition_is_valid,
+    _heuristic,
+    _layer_array,
+    _navigation_graph,
+    _navigation_graph_key,
+    astar_path,
+    build_navigation_graph,
+    build_navigation_grid,
+    compute_walkability,
+    edge_traversal_cost,
+    euclidean_clearance,
+    find_path,
+    inflate_obstacles,
+    iter_neighbors,
+    iter_walkable_nodes,
+    label_connected_components,
+    node_is_walkable,
+    node_to_world,
+    nodes_to_world,
+    turn_angle,
+    world_to_cell,
+)
+from .navigation_reservation import (  # noqa: F401
+    NavigationReservation,
+    _build_reservation,
+    _complete_reservation_for_distance,
+    _component_local_anchor,
+    _connected_components,
+    _farthest_pair,
+    _minimum_world_path_clearance,
+    _seeded_node_order,
+    _seeded_reservation_rank,
+    _smooth_clearance_preserving_leg,
+    generate_route,
+    generate_route_for_distance,
+    navigation_reservations,
+    reserve_multiturn_route_for_distance,
+    reserve_route_for_distance,
+)

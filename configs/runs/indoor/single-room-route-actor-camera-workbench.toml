@@ -1,0 +1,33 @@
+# Route, actor, camera, then a cheap workbench preview render, off an existing
+# environment. One pass, because the camera reads room membership off the actor recipe -
+# so the actor stage has to have been written by a build that populates it.
+
+[pipeline]
+kind = "indoor"
+name = "single-room-route-actor-camera-workbench"
+frame_count = 480
+actor_count = 4
+view_count = 4
+seed = "random"
+room_type = "LivingRoom"
+room_area_m2 = 100.0
+lens_mm = 50.0
+image_width = 640
+image_height = 360
+render_samples = 8
+points_per_view = 5120
+actor_fraction = 0.30
+scene_stages = ["route", "actor", "camera", "package"]
+post_stages = ["render"]
+
+[stages]
+environment = "../../defaults/indoor/environment/single-room-living-room.toml"
+route = "../../defaults/indoor/route/adam-4actors.toml"
+actor = "../../defaults/indoor/actor/default-360.toml"
+camera = "../../defaults/indoor/camera/single-room-sdf-adam.toml"
+
+[postprocess]
+render = "../../defaults/indoor/render/workbench-preview-one-view-rgb.toml"
+
+[inputs]
+environment = "/data/runs/indoor/YOUR_RUN/scene-work/YOUR_SCENE/stages/environment/output"

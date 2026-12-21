@@ -1,0 +1,32 @@
+diff --git a/MotionCorrection/setup.py b/MotionCorrection/setup.py
+--- a/MotionCorrection/setup.py
++++ b/MotionCorrection/setup.py
+@@ -34,6 +34,7 @@ class CMakeBuild(build_ext):
+         cmake_args = [
+             f"-DCMAKE_LIBRARY_OUTPUT_DIRECTORY={extdir}",
+             f"-DPYTHON_EXECUTABLE={sys.executable}",
++            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF",
+         ]
+ 
+         cfg = "Debug" if self.debug else "Release"
+diff --git a/MotionCorrection/CMakeLists.txt b/MotionCorrection/CMakeLists.txt
+--- a/MotionCorrection/CMakeLists.txt
++++ b/MotionCorrection/CMakeLists.txt
+@@ -14,7 +14,7 @@ if(NOT pybind11_FOUND)
+     FetchContent_Declare(
+         pybind11
+         GIT_REPOSITORY https://github.com/pybind/pybind11.git
+-        GIT_TAG v2.11.1
++        GIT_TAG 8a099e44b3d5f85b20f05828d919d2332a8de841
+     )
+     FetchContent_MakeAvailable(pybind11)
+ endif()
+@@ -28,7 +28,7 @@ if(NOT Eigen3_FOUND)
+     FetchContent_Declare(
+         Eigen
+         GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+-        GIT_TAG 3.4.0
++        GIT_TAG 3147391d946bb4b6c68edd901f2add6ac1f31f8c
+     )
+     set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
+     set(BUILD_TESTING OFF CACHE BOOL "" FORCE)

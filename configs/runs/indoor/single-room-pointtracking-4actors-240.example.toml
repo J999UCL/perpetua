@@ -1,0 +1,27 @@
+[pipeline]
+kind = "indoor"
+name = "perpetua"
+frame_count = 240
+actor_count = 4
+view_count = 4
+seed = "random"
+room_type = "random"
+room_area_m2 = 100.0
+lens_mm = [35.0, 50.0]
+image_width = 512
+image_height = 512
+render_samples = 16
+points_per_view = 5120
+actor_fraction = 0.30
+scene_stages = ["environment", "route", "actor", "camera", "package"]
+post_stages = ["render", "track"]
+
+[stages]
+environment = "../../defaults/indoor/environment/single-room-living-room.toml"
+route = "../../defaults/indoor/route/adam-4actors.toml"
+actor = "../../defaults/indoor/actor/default-360.toml"
+camera = "../../defaults/indoor/camera/single-room-sdf-adam.toml"
+
+[postprocess]
+render = "../../defaults/indoor/render/pointtracking.toml"
+tracking = "../../defaults/indoor/tracking/default.toml"

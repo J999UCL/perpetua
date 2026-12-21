@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pipeline_commit="$1"
+infinigen_commit="$2"
+lock_sha256="$3"
+runtime_image="$4"
+runtime_config_digest="$5"
+base_image="$6"
+github_token_file="$7"
+hf_token_file="$8"
+assets_dir="$9"
+pipeline_url="${10}"
+
+pipeline=/opt/perpetua-source/perpetua
+infinigen="$pipeline/third_party/infinigen"
+data=/opt/perpetua-data
+identity_root=/opt/perpetua-image
+
+cleanup() {
+    rm -f "$github_token_file" "$hf_token_file"
+    docker logout ghcr.io >/dev/null 2>&1 || true
+    rm -f /root/.docker/config.json
+}
+trap cleanup EXIT
+
+chmod 0600 "$github_token_file" "$hf_token_file"
+github_token="$(cat "$github_token_file")"
+hf_token="$(cat "$hf_token_file")"
+test -n "$github_token"
+test -n "$hf_token"
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y ca-certificates curl git gnupg python3
+
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg \
+    | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+. /etc/os-release
+printf 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian %s stable\n' "$VERSION_CODENAME" \
+    > /etc/apt/sources.list.d/docker.list
+
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+    | gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
+    | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#' \
+    > /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin nvidia-container-toolkit
+nvidia-ctk runtime configure --runtime=docker
+systemctl restart docker
+
+command -v gcloud >/dev/null
+gcloud storage --help >/dev/null
+
+mkdir -p /opt/perpetua-source
+git clone "$pipeline_url" "$pipeline"
+git -C "$pipeline" checkout --detach "$pipeline_commit"
+git -C "$pipeline" submodule update --init --recursive
+test "$(git -C "$infinigen" rev-parse HEAD)" = "$infinigen_commit"
+test -z "$(git -C "$pipeline" status --porcelain=v1 --untracked-files=all)"
+
+registry_user="$(printf '%s' "$runtime_image" | cut -d/ -f2)"
+printf '%s' "$github_token" | docker login ghcr.io --username "$registry_user" --password-stdin
+docker pull "$runtime_image"
+test "$(docker image inspect "$runtime_image" --format '{{index .RepoDigests 0}}')" = "$runtime_image"
+
+mkdir -p "$data"
+mv "$assets_dir" "$data/assets"
+docker run --rm \
+    --mount "type=bind,source=$pipeline,target=/workspace/perpetua,readonly" \
+    --mount "type=bind,source=$data,target=/data" \
+    --mount "type=bind,source=$hf_token_file,target=/run/secrets/hf-token,readonly" \
+    --env PYTHONPATH=/workspace/perpetua/tools:/opt/perpetua/lib/python3.11/site-packages \
+    "$runtime_image" /opt/perpetua/bin/python -c '
+from pathlib import Path
+from perpetua_deploy.assets import materialize_locked_assets, verify_locked_assets
+hf = Path("/run/secrets/hf-token").read_text().strip()
+lock = Path("/workspace/perpetua/runtime/deployment-lock.toml")
+materialize_locked_assets(lock, Path("/data"), hf_token=hf)
+verify_locked_assets(lock, Path("/data"))
+'
+
+model_set_id="$(basename "$(find "$data/models/resolved" -mindepth 1 -maxdepth 1 -type d -print -quit)")"
+test -n "$model_set_id"
+runtime_temp="$(mktemp -d)"
+docker run --rm --ipc=host \
+    --mount "type=bind,source=$pipeline,target=/workspace/perpetua" \
+    --mount "type=bind,source=$data,target=/data" \
+    --mount "type=bind,source=$runtime_temp,target=/run/perpetua" \
+    --env PERPETUA_IMAGE_DIGEST="$runtime_config_digest" \
+    --env PERPETUA_RUNTIME_ARTIFACT_FORMAT=docker \
+    --env PERPETUA_RUNTIME_ARTIFACT_DIGEST="$runtime_config_digest" \
+    --env PERPETUA_PIPELINE_SOURCE_ROOT=/workspace/perpetua \
+    --env PERPETUA_INFINIGEN_SOURCE_ROOT=/workspace/perpetua/third_party/infinigen \
+    --env PERPETUA_INFINIGEN_DEV_SOURCE=/workspace/perpetua/third_party/infinigen/src \
+    --env PERPETUA_INFINIGEN_NATIVE_ROOT=/opt/perpetua-native/infinigen \
+    --env PERPETUA_DATA_ROOT=/data \
+    --env HF_HOME=/data/cache/huggingface \
+    --env HF_HUB_CACHE=/data/cache/huggingface/hub \
+    --env HF_HUB_OFFLINE=1 \
+    --env TRANSFORMERS_OFFLINE=1 \
+    --env LOCAL_CACHE=True \
+    --env TEXT_ENCODER_MODE=local \
+    --env TEXT_ENCODER_DEVICE=cpu \
+    --env CHECKPOINT_DIR="/data/models/resolved/$model_set_id/checkpoints" \
+    --env TEXT_ENCODERS_DIR="/data/models/resolved/$model_set_id/text-encoders" \
+    --env MPLCONFIGDIR=/run/perpetua/matplotlib \
+    --env PYTHONPYCACHEPREFIX=/run/perpetua/pycache \
+    "$runtime_image" \
+    /workspace/perpetua/scripts/container-dev-entrypoint.sh \
+    /opt/perpetua/bin/python -c '
+import torch, warp
+import kimodo
+from motion_correction import _motion_correction
+from infinigen.terrain import marching_cubes
+warp.init()
+print("runtime imports verified; GPU validation deferred")
+'
+rm -rf "$runtime_temp"
+
+mkdir -p "$identity_root/bin"
+install -m 0755 "$pipeline/scripts/gcp-run-batch-task" "$identity_root/bin/run-batch-task"
+install -m 0755 "$pipeline/scripts/gcp-upload-batch-task" "$identity_root/bin/upload-batch-task"
+python3 - \
+    "$identity_root/manifest.json" \
+    "$pipeline_commit" \
+    "$infinigen_commit" \
+    "$lock_sha256" \
+    "$runtime_image" \
+    "$runtime_config_digest" \
+    "$base_image" \
+    "$model_set_id" <<'PY'
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+def output(*command):
+    return subprocess.check_output(command, text=True).strip()
+
+document = {
+    "schema_version": 1,
+    "pipeline_commit": sys.argv[2],
+    "infinigen_commit": sys.argv[3],
+    "deployment_lock_sha256": sys.argv[4],
+    "runtime_image": sys.argv[5],
+    "runtime_config_digest": sys.argv[6],
+    "base_image": sys.argv[7],
+    "nvidia_driver_version": output("modinfo", "-F", "version", "nvidia"),
+    "gpu_validation": "deferred",
+    "docker_version": output("docker", "version", "--format", "{{.Server.Version}}"),
+    "nvidia_container_toolkit_version": output("dpkg-query", "-W", "-f", "\${Version}", "nvidia-container-toolkit"),
+    "model_set_id": sys.argv[8],
+    "source_root": "/opt/perpetua-source",
+    "data_root": "/opt/perpetua-data",
+    "built_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+}
+Path(sys.argv[1]).write_text(json.dumps(document, indent=2, sort_keys=True) + "\n")
+PY
+
+rm -f "$pipeline/configs/runs/indoor/single-room-pointtracking-4actors-240.toml"
+rm -f /root/.bash_history
+rm -rf /tmp/* /var/tmp/*
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+cleanup
+trap - EXIT
+test -s "$identity_root/manifest.json"
+test -x "$identity_root/bin/run-batch-task"
+test -x "$identity_root/bin/upload-batch-task"
+test ! -e /root/.docker/config.json

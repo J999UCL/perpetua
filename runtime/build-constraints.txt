@@ -1,0 +1,7 @@
+# Build tools used by first-party native packages. Docker installs these exact
+# versions and disables PEP 517 build isolation, so no build can resolve a
+# mutable backend environment.
+Cython==3.1.2
+numpy==1.26.4
+setuptools==80.9.0
+wheel==0.45.1

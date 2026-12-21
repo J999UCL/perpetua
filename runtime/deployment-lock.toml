@@ -1,0 +1,58 @@
+schema_version = 3
+
+[sources]
+pipeline = "https://github.com/J999UCL/perpetua.git"
+infinigen = "https://github.com/J999UCL/perpetua-infinigen.git"
+
+# No prebuilt image is distributed. Build and push your own, then record it here.
+# docs/installation.md lists the fields a "locked" entry needs.
+[runtime_image]
+status = "pending"
+registry = "ghcr.io"
+repository = "your-org/perpetua-runtime"
+platform = "linux/amd64"
+
+# User-supplied under the SMPL-X licence. Not distributed with Perpetua.
+[smplx]
+asset_name = "smplx-models.zip"
+model_path = "smplx_blender_addon/data/smplx_model_lh_20230302.blend"
+model_sha256 = "d88e81cb46fcd4f4bb9c7dd660bf6fd66910a265e2788e7281d6090503d96f13"
+
+# User-supplied under the BEDLAM licence. Not distributed with Perpetua.
+[bedlam]
+required_paths = [
+    "bedlam_body_textures_meshcapade",
+    "bedlam_smplx_textures_clothing",
+    "bedlam_accessories",
+]
+
+[[huggingface_models]]
+repo_id = "nvidia/Kimodo-SMPLX-RP-v1"
+revision = "1419ba56b734c48bbafb41fefa84088ca94583b5"
+selected_bytes = 1131248849
+include = []
+exclude = []
+
+[[huggingface_models]]
+repo_id = "McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
+revision = "31474e395ada192e8ed1586db6be79fb3b70c9c0"
+selected_bytes = 176986997
+include = []
+exclude = []
+
+[[huggingface_models]]
+repo_id = "McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised"
+revision = "baa8ebf04a1c2500e61288e7dad65e8ae42601a7"
+selected_bytes = 167894567
+include = []
+exclude = []
+
+[[huggingface_models]]
+repo_id = "meta-llama/Meta-Llama-3-8B-Instruct"
+revision = "8afb486c1db24fe5011ec46dfbe5b5dccdb575c2"
+selected_bytes = 16069770785
+include = []
+exclude = ["original/**"]
+
+[storage]
+headroom_bytes = 10737418240

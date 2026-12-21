@@ -1,0 +1,13 @@
+[render]
+width = 1920
+height = 1080
+samples = 256
+min_samples = 1
+chunk_size = 120
+device_type = "OPTIX"
+denoiser = "OPENIMAGEDENOISE"
+displacement_mode = "BUMP"
+persistent_data = true
+static_preprocess = true
+static_culling = "tagged"
+culling_margin_m = 0.5

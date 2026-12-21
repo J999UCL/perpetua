@@ -1,0 +1,39 @@
+services:
+  perpetua:
+    image: ${PERPETUA_IMAGE_REF:?Set PERPETUA_IMAGE_REF to the exact loaded runtime image tag}
+    pull_policy: never
+    platform: linux/amd64
+    environment:
+      PERPETUA_BUILD_MANIFEST: /opt/perpetua-runtime/build-manifest.json
+      PERPETUA_DATA_ROOT: /data
+      PERPETUA_IMAGE_DIGEST: ${PERPETUA_IMAGE_DIGEST:?Set PERPETUA_IMAGE_DIGEST to the loaded image ID}
+      PERPETUA_RUNTIME_ARTIFACT_FORMAT: docker
+      PERPETUA_RUNTIME_ARTIFACT_DIGEST: ${PERPETUA_IMAGE_DIGEST:?Set PERPETUA_IMAGE_DIGEST to the loaded image ID}
+      PERPETUA_RUNTIME_IDENTITY: /run/perpetua/runtime-identity.json
+      PERPETUA_RUNTIME_TEMP_ROOT: /run/perpetua
+      PERPETUA_PIPELINE_SOURCE_ROOT: /workspace/perpetua
+      PERPETUA_INFINIGEN_SOURCE_ROOT: /workspace/perpetua/third_party/infinigen
+      PERPETUA_INFINIGEN_DEV_SOURCE: /workspace/perpetua/third_party/infinigen/src
+      PERPETUA_INFINIGEN_NATIVE_ROOT: /opt/perpetua-native/infinigen
+      HF_HOME: /data/cache/huggingface
+      HF_HUB_CACHE: /data/cache/huggingface/hub
+      WANDB_DIR: /data/cache/wandb
+      PYTHONPATH: /workspace/perpetua/src:/workspace/perpetua/third_party/infinigen/src:/opt/perpetua/lib/python3.11/site-packages
+      HOST_UID: ${HOST_UID:?Set HOST_UID to the output of id -u}
+      HOST_GID: ${HOST_GID:?Set HOST_GID to the output of id -g}
+      HOST_USER: ${HOST_USER:-perpetua}
+    entrypoint: /opt/perpetua-runtime/scripts/docker-dev-entrypoint.sh
+    gpus: all
+    ipc: host
+    shm_size: 16gb
+    stdin_open: true
+    tty: true
+    volumes:
+      - ${PERPETUA_DATA_ROOT:?Set PERPETUA_DATA_ROOT to an external host directory}:/data
+      - type: bind
+        source: .
+        target: /workspace/perpetua
+        read_only: true
+        bind:
+          create_host_path: false
+    working_dir: /workspace/perpetua

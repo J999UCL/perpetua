@@ -1,0 +1,3 @@
+[indoor]
+mode = "multi_room"
+use_stock_doors = true

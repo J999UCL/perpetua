@@ -1,0 +1,10 @@
+[render]
+renderer = "workbench"
+view_indices = [0]
+output_passes = ["rgb"]
+encode_mpeg4 = true
+output_fps = 30
+persistent_data = true
+static_preprocess = true
+static_culling = "tagged"
+culling_margin_m = 0.5

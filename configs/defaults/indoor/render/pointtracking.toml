@@ -1,0 +1,12 @@
+[render]
+renderer = "cycles"
+min_samples = 1
+chunk_size = 120
+device_type = "OPTIX"
+denoiser = "OPENIMAGEDENOISE"
+displacement_mode = "BUMP"
+output_passes = ["rgb", "depth", "object_index"]
+persistent_data = true
+static_preprocess = true
+static_culling = "tagged"
+culling_margin_m = 0.5

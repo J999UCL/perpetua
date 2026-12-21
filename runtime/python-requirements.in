@@ -1,0 +1,71 @@
+# Direct runtime dependencies for the dependency/native OCI image.
+#
+# Keep this file aligned with the pipeline, Infinigen terrain, and Kimodo runtime
+# dependency declarations. First-party packages are installed separately with
+# --no-deps by Dockerfile. The torch backend is selected by the lock command so
+# the CUDA 12.1 wheel and its exact transitive requirements are frozen here.
+
+torch==2.5.1
+
+# Pipeline runtime
+wandb>=0.21.0
+warp-lang==1.15.0
+
+# Test runner for validation inside the same pinned runtime image.
+pytest
+pytest-timeout
+pytest-xdist
+pytest-cov
+
+# Lightweight NVML bindings for GPU-utilisation and VRAM observability.
+nvidia-ml-py
+
+# Infinigen core + terrain/infinigen1 extras
+bpy==4.2.0
+coacd
+cvdpack>=0.5.2
+einops
+geomdl
+gin-config>=0.5.0
+imageio<2.32.0
+landlab==2.6.0
+matplotlib
+networkx
+numba
+numpy<2
+opencv-python<4.9.0
+OpenEXR
+# Landlab 2.6 predates pandas 3 and is not compatible with its extension
+# loading/runtime behavior.
+pandas<3
+pillow>=11.3.0
+procfunc>=0.34,<0.35
+psutil
+pyglet<2
+pyrender<0.2.0
+python-fcl
+rtree
+scikit-image<0.20.0
+scikit-learn<1.4.0
+scipy
+setuptools<81
+shapely<=2.0.5
+submitit
+tqdm
+trimesh>=3.21.7,<3.23.0
+
+# Kimodo core (optional demo/SOMA packages are intentionally excluded)
+av>=16.1.0
+boto3
+bvhio==1.5.4
+filelock>=3.20.3
+gradio>=6.8.0
+gradio_client>=1.0
+hydra-core>=1.3
+omegaconf>=2.3
+packaging>=21.0
+peft>=0.18
+pydantic>=2.0
+scenepic>=1.1.0
+transformers==5.1.0
+urllib3>=2.6.3

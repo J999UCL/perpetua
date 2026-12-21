@@ -1,0 +1,108 @@
+{
+  "proxy_id": "smplx_compound_capsules_v1",
+  "root_joint": "pelvis",
+  "parts": [
+    {
+      "name": "pelvis_spine",
+      "shape": "capsule",
+      "joint_a": "pelvis",
+      "joint_b": "spine2",
+      "radius_metres": 0.19,
+      "length_metres": 0.38
+    },
+    {
+      "name": "spine_neck",
+      "shape": "capsule",
+      "joint_a": "spine2",
+      "joint_b": "neck",
+      "radius_metres": 0.17,
+      "length_metres": 0.37
+    },
+    {
+      "name": "left_upper_arm",
+      "shape": "capsule",
+      "joint_a": "left_shoulder",
+      "joint_b": "left_elbow",
+      "radius_metres": 0.09,
+      "length_metres": 0.30
+    },
+    {
+      "name": "left_lower_arm",
+      "shape": "capsule",
+      "joint_a": "left_elbow",
+      "joint_b": "left_wrist",
+      "radius_metres": 0.075,
+      "length_metres": 0.27
+    },
+    {
+      "name": "right_upper_arm",
+      "shape": "capsule",
+      "joint_a": "right_shoulder",
+      "joint_b": "right_elbow",
+      "radius_metres": 0.09,
+      "length_metres": 0.30
+    },
+    {
+      "name": "right_lower_arm",
+      "shape": "capsule",
+      "joint_a": "right_elbow",
+      "joint_b": "right_wrist",
+      "radius_metres": 0.075,
+      "length_metres": 0.27
+    },
+    {
+      "name": "left_thigh",
+      "shape": "capsule",
+      "joint_a": "left_hip",
+      "joint_b": "left_knee",
+      "radius_metres": 0.12,
+      "length_metres": 0.43
+    },
+    {
+      "name": "left_shin",
+      "shape": "capsule",
+      "joint_a": "left_knee",
+      "joint_b": "left_ankle",
+      "radius_metres": 0.095,
+      "length_metres": 0.43
+    },
+    {
+      "name": "left_foot",
+      "shape": "capsule",
+      "joint_a": "left_ankle",
+      "joint_b": "left_foot",
+      "radius_metres": 0.085,
+      "length_metres": 0.20
+    },
+    {
+      "name": "right_thigh",
+      "shape": "capsule",
+      "joint_a": "right_hip",
+      "joint_b": "right_knee",
+      "radius_metres": 0.12,
+      "length_metres": 0.43
+    },
+    {
+      "name": "right_shin",
+      "shape": "capsule",
+      "joint_a": "right_knee",
+      "joint_b": "right_ankle",
+      "radius_metres": 0.095,
+      "length_metres": 0.43
+    },
+    {
+      "name": "right_foot",
+      "shape": "capsule",
+      "joint_a": "right_ankle",
+      "joint_b": "right_foot",
+      "radius_metres": 0.085,
+      "length_metres": 0.20
+    },
+    {
+      "name": "head",
+      "shape": "sphere",
+      "joint_a": "head",
+      "radius_metres": 0.14
+    }
+  ]
+}

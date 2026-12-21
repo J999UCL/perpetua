@@ -1,0 +1,9 @@
+[render]
+renderer = "workbench"
+width = 640
+height = 360
+view_indices = [0]
+output_fps = 30
+video_codec = "h264_nvenc"
+video_bitrate = "2M"
+

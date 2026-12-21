@@ -1,0 +1,13 @@
+[tracking]
+anchor_interval_seconds = 60.0
+actor_oversample_factor = 2.0
+deduplication_radius_m = 0.005
+visibility_depth_abs_m = 0.005
+visibility_depth_relative = 0.001
+source_projection_tolerance_px = 0.25
+ignored_object_names = []
+shard_count = 1
+keep_work_arrays = false
+backend = "warp"
+device = "cuda:0"
+visibility_batch_frames = 32

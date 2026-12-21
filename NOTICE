@@ -1,0 +1,14 @@
+Perpetua
+Copyright 2026 Jeet Thakwani
+
+Licensed under the Apache License, Version 2.0.
+
+This project uses a modified version of Infinigen, included as the Git submodule
+third_party/infinigen:
+
+  Infinigen
+  Copyright (c) 2023, Princeton University
+  BSD 3-Clause License (third_party/infinigen/LICENSE)
+
+Perpetua is not affiliated with or endorsed by Princeton University or the
+Infinigen authors. See THIRD_PARTY.md for other components.

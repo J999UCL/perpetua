@@ -1,0 +1,28 @@
+[pipeline]
+kind = "indoor"
+name = "single-room-adam-4actors-600-from-scene"
+frame_count = 480
+actor_count = 4
+view_count = 4
+seed = "random"
+room_type = "LivingRoom"
+room_area_m2 = 100.0
+lens_mm = 50.0
+image_width = 1920
+image_height = 1080
+render_samples = 256
+points_per_view = 5120
+actor_fraction = 0.30
+scene_stages = ["route", "actor"]
+post_stages = []
+
+[stages]
+environment = "../../defaults/indoor/environment/single-room-living-room.toml"
+route = "../../defaults/indoor/route/adam-4actors.toml"
+actor = "../../defaults/indoor/actor/default-360.toml"
+camera = "../../defaults/indoor/camera/single-room-sdf-adam.toml"
+
+[postprocess]
+
+[inputs]
+environment = "/data/runs/indoor/YOUR_RUN/scene-input"

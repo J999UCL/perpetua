@@ -1,0 +1,36 @@
+# Camera on an existing actor scene, then a cheap workbench preview render.
+#
+# Resumes from a route+actor run: the camera stage needs the environment it was planned
+# against, the route grid used for seeding, and the actor scene it will follow.
+
+[pipeline]
+kind = "indoor"
+name = "single-room-camera-workbench"
+frame_count = 480
+actor_count = 4
+view_count = 4
+seed = "random"
+room_type = "LivingRoom"
+room_area_m2 = 100.0
+lens_mm = 50.0
+image_width = 640
+image_height = 360
+render_samples = 8
+points_per_view = 5120
+actor_fraction = 0.30
+scene_stages = ["camera", "package"]
+post_stages = ["render"]
+
+[stages]
+environment = "../../defaults/indoor/environment/single-room-living-room.toml"
+route = "../../defaults/indoor/route/adam-4actors.toml"
+actor = "../../defaults/indoor/actor/default-360.toml"
+camera = "../../defaults/indoor/camera/single-room-sdf-adam.toml"
+
+[postprocess]
+render = "../../defaults/indoor/render/workbench-preview-one-view-rgb.toml"
+
+[inputs]
+environment = "/data/runs/indoor/YOUR_RUN/scene-work/YOUR_SCENE/stages/environment/output"
+route = "/data/runs/indoor/YOUR_RUN/scene-work/YOUR_SCENE/stages/route/output"
+actor = "/data/runs/indoor/YOUR_RUN/scene-work/YOUR_SCENE/stages/actor/output"

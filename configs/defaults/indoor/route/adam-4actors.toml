@@ -1,0 +1,64 @@
+[route]
+write_visualization = true
+navigation_cell_size = 0.1
+navigation_radius = 0.35
+controlled_motion_clearance = 0.70
+expressive_motion_clearance = 1.25
+
+[adam_route]
+# Scene
+max_attempts = 3
+
+# Hard rules: the two bounds the audit rejects a route for. That rejection is the only
+# thing enforcing them - nothing in the descent forbids a violation, it is just priced
+# steeply enough that the optimiser rarely accepts one. Only the separation bound is a
+# setting; how far inside legal floor a route must stay is half a cell diagonal, the
+# rounding error between the position the optimiser samples and the cell centre the audit
+# rounds it to, so it follows navigation_cell_size and is not tunable on its own.
+actor_separation_m = 1.20
+collision_weight = 12.0
+
+# Barrier shape, shared by both hard rules. The scale is how much of a bound may be
+# overshot per e-fold. The cap stops one sample's gradient dominating Adam's second
+# moment, which at beta2 = 0.999 froze the frame that most needed to move for a thousand
+# steps.
+barrier_scale = 1.0
+barrier_cap_efolds = 8.0
+
+# Soft preferences. Missing these targets is allowed until a permissive hard sanity cap
+# below is crossed. Squared hinges grow polynomially where collision rules grow
+# exponentially, so none can outbid a collision however heavily it is weighted.
+max_route_speed_mps = 1.5
+speed_weight = 4.0
+# Along the path: leg power, how hard a body speeds up or brakes.
+max_acceleration_mps2 = 2.0
+# Sideways: balance and friction, the force pulling the root through a corner. Kimodo
+# picks its own facing, so this is what a turn costs, not any rotation rate.
+max_lateral_acceleration_mps2 = 4.0
+acceleration_weight = 1.0
+
+# Permissive export gates for pathological motion. These do not affect Adam's objective.
+hard_max_route_speed_mps = 3.5
+hard_max_acceleration_mps2 = 5.0
+hard_max_lateral_acceleration_mps2 = 10.0
+
+# Descent. The seed is snapped onto legal floor first, so the hard rules are satisfied
+# inside the first hundred steps and the rest goes into speed and smoothness.
+iterations = 500
+learning_rate = 0.010
+device = "cuda"
+
+# Independent geometry-aware random walks over the strict route-safe region.
+spline_controls_per_second = 1.2
+seed_speed_metres_per_second = 0.60
+seed_minimum_step_scale = 0.50
+seed_maximum_step_scale = 1.50
+seed_exploration_bonus = 3.0
+# Sixteen independent seeds by four blur widths: 64 routes in one Adam batch.
+seed_batch_size = 16
+
+# Smoothness, and the one axis the sweep varies. Adam moves every frame by about the
+# learning rate whatever the gradient, which at 30 fps is nine metres per second squared
+# of injected curvature; blurring the parameters before anything reads them removes it.
+# A route can only turn on the scale of speed times this width.
+blur_seconds = [0.25, 0.5, 0.75, 1.0]

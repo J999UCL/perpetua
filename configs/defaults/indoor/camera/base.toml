@@ -1,0 +1,11 @@
+sensor_width_mm = 36.0
+min_clearance = 0.20
+edge_sample_spacing = 0.25
+clearance_query_distance = 10.0
+preferred_max_actor_distance = 6.0
+target_pairwise_angle_degrees = 45.0
+spline_knots = 6
+seed_radius_range = [1.25, 9.0]
+pitch_limit_degrees = 70.0
+roll_limit_degrees = 25.0
+device = "cuda:0"

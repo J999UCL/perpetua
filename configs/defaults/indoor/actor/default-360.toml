@@ -1,0 +1,8 @@
+[actor]
+fps = 30
+denoising_steps = 100
+prompt_frames = 300
+# Frames of predecessor context regenerated at each prompt boundary.
+num_transition_frames = 5
+# Poses Kimodo pins on either side of each multi-prompt boundary.
+boundary_keyframes = 2

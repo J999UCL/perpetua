@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec /opt/perpetua/bin/python -m perpetua.cli "$@"

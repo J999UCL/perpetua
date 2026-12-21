@@ -1,0 +1,23 @@
+[pipeline]
+kind = "indoor"
+name = "multi-room-full"
+frame_count = 360
+actor_count = 12
+view_count = 4
+seed = "random"
+lens_mm = 50.0
+image_width = 1920
+image_height = 1080
+render_samples = 256
+points_per_view = 5120
+actor_fraction = 0.30
+scene_stages = ["environment", "route", "actor"]
+post_stages = []
+
+[stages]
+environment = "../../defaults/indoor/environment/multi-room.toml"
+route = "../../defaults/indoor/route/default.toml"
+actor = "../../defaults/indoor/actor/default-360.toml"
+camera = "../../defaults/indoor/camera/default.toml"
+
+[postprocess]

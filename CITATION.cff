@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use Perpetua, please cite this repository and the TAPVid-MV paper it was developed for."
+type: software
+title: "Perpetua"
+authors:
+  - given-names: Jeet
+    family-names: Thakwani
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/J999UCL/perpetua"
+references:
+  - type: article
+    title: "TAPVid-MV: A Benchmark for Tracking Any Point in 3D Across Multiple Views"
+    authors:
+      - given-names: Skanda
+        family-names: Koppula
+      - given-names: Frano
+        family-names: Rajic
+      - given-names: Abdullah Faiz Ur
+        family-names: Rahman
+      - given-names: Yi
+        family-names: Yang
+      - given-names: Ignacio
+        family-names: Rocco
+      - given-names: Jeet
+        family-names: Thakwani
+      - given-names: Rishabh
+        family-names: Kabra
+      - given-names: Andrew
+        family-names: Zisserman
+      - given-names: Joao
+        family-names: Carreira
+      - given-names: Siyu
+        family-names: Tang
+      - given-names: Carl
+        family-names: Doersch
+      - given-names: Gabriel
+        family-names: Brostow
+    year: 2026
+    url: "https://arxiv.org/abs/2609.01899"
+    identifiers:
+      - type: other
+        value: "arXiv:2609.01899"
+        description: "arXiv preprint"

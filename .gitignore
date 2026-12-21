@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.env
+.DS_Store
+build/
+dist/
+
+# Runtime artifacts are mounted outside the repositories.
+data/
+outputs/
+results/
+runs/
+work/
+
+# Versioned high-level pipeline manifests, not runtime run outputs.
+!configs/runs/
+!configs/runs/**
+
+# Submitted directly to Modal as mutable runtime configuration.
+configs/runs/indoor/single-room-pointtracking-4actors-240.toml
+
+# Separate checkout used only to build the runtime image.
+third_party/kimodo/
