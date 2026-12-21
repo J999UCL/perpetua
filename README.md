@@ -1,14 +1,55 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
-    <img src="docs/media/logo-light.svg" alt="Perpetua" width="420">
+    <img src="docs/media/logo-light.svg" alt="Perpetua" width="300">
   </picture>
 </h1>
+
+<p align="center">Synthetic multi-view video with 3D point tracks</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#examples">Examples</a> ·
+  <a href="docs/index.md">Docs</a> ·
+  <a href="https://arxiv.org/abs/2609.01899">Paper</a> ·
+  <a href="#citation">Cite</a>
+</p>
 
 Perpetua generates synthetic multi-view point-tracking data. It builds indoor
 rooms with [Infinigen](https://github.com/princeton-vl/infinigen), adds moving
 human actors and synchronized cameras, renders the scene with Blender Cycles,
 and exports point tracks with visibility.
+
+## What you get
+
+- RGB video from several synchronized, moving cameras
+- 3D point tracks on people and the room, with visibility in every view
+- Depth and camera calibration for every frame
+
+## Quick start
+
+You need Linux x86-64 with an NVIDIA GPU, plus a few licensed files that are
+[not included here](#what-you-need-to-supply).
+
+```bash
+git clone --recurse-submodules https://github.com/J999UCL/perpetua.git
+cd perpetua
+```
+
+1. Place the licensed files as described in [docs/assets.md](docs/assets.md).
+2. Build the runtime image and install it with
+   [docs/installation.md](docs/installation.md).
+3. Generate a scene:
+
+```bash
+./scripts/run-container.sh \
+  --root /data/perpetua-install \
+  --manifest configs/runs/indoor/single-room-pointtracking-4actors-240.toml \
+  --gpu 0 \
+  --name livingroom01
+```
+
+## Examples
 
 ![Four synchronized cameras with ground-truth tracks drawn on top](docs/media/tracks.webp)
 
@@ -19,11 +60,6 @@ seconds. White points are on the room.*
 | Living room | Kitchen | Dining room |
 | --- | --- | --- |
 | ![Living room clip](docs/media/living-room.webp) | ![Kitchen clip](docs/media/kitchen.webp) | ![Dining room clip](docs/media/dining-room.webp) |
-
-![Eight generated rooms](docs/media/rooms.jpg)
-
-Each sequence comes with RGB, depth, camera calibration, 3D point tracks and
-per-view visibility.
 
 ## What you need to supply
 
@@ -38,40 +74,7 @@ weights or a prebuilt runtime image.
 Several of these are limited to non-commercial research, which can also affect
 what you may do with the data you generate. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## Setup
-
-Running the pipeline needs Linux x86-64 with an NVIDIA GPU.
-
-```bash
-git clone --recurse-submodules https://github.com/J999UCL/perpetua.git
-cd perpetua
-```
-
-1. Place the licensed files as described in [docs/assets.md](docs/assets.md).
-2. Build the runtime image and install it with
-   [docs/installation.md](docs/installation.md).
-
-`third_party/infinigen` is a submodule pointing at
-[perpetua-infinigen](https://github.com/J999UCL/perpetua-infinigen), a modified
-copy of Infinigen. Its `PERPETUA_CHANGES.md` lists what differs from upstream.
-
-## Run a scene
-
-After installation:
-
-```bash
-./scripts/run-container.sh \
-  --root /data/perpetua-install \
-  --manifest configs/runs/indoor/single-room-pointtracking-4actors-240.toml \
-  --gpu 0 \
-  --name livingroom01
-```
-
-`--set` overrides one setting without editing the file:
-
-```bash
-  --set 'pipeline.room_type="Bathroom"'
-```
+## Run a batch
 
 To run several scenes in one container:
 
@@ -134,6 +137,12 @@ your own output paths.
 `configs/defaults/` holds the settings for each stage. Changing a file there
 affects every run that references it.
 
+`--set` overrides one setting without editing the file:
+
+```bash
+  --set 'pipeline.room_type="Bathroom"'
+```
+
 ## Command line
 
 Inside the runtime:
@@ -148,6 +157,10 @@ perpetua track --help    # track an existing render package
 
 See [docs/index.md](docs/index.md) for the pipeline guides, cloud deployment and
 testing.
+
+`third_party/infinigen` is a submodule pointing at
+[perpetua-infinigen](https://github.com/J999UCL/perpetua-infinigen), a modified
+copy of Infinigen. Its `PERPETUA_CHANGES.md` lists what differs from upstream.
 
 ## Citation
 
