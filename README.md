@@ -5,6 +5,21 @@ rooms with [Infinigen](https://github.com/princeton-vl/infinigen), adds moving
 human actors and synchronized cameras, renders the scene with Blender Cycles,
 and exports point tracks with visibility.
 
+![Four synchronized cameras with ground-truth tracks drawn on top](docs/media/tracks.webp)
+
+*One generated bedroom seen by four moving cameras. Each colour is the same
+physical point in every view, and the tails show where it was over the last 0.4
+seconds. White points are on the room.*
+
+| Living room | Kitchen | Dining room |
+| --- | --- | --- |
+| ![Living room clip](docs/media/living-room.webp) | ![Kitchen clip](docs/media/kitchen.webp) | ![Dining room clip](docs/media/dining-room.webp) |
+
+![Eight generated rooms](docs/media/rooms.jpg)
+
+Each sequence comes with RGB, depth, camera calibration, 3D point tracks and
+per-view visibility.
+
 ## What you need to supply
 
 This repository contains code only. It does not include SMPL-X, BEDLAM, model
